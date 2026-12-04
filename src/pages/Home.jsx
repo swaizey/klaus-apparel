@@ -88,6 +88,8 @@ export default function Home({ cartCount, onAddToCart }) {
   const [slide, setSlide] = useState(0)
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [fabricModalOpen, setFabricModalOpen] = useState(false)
+  const [categoriesOpen, setCategoriesOpen] = useState(false)
+  const [selectedCategory, setSelectedCategory] = useState('all')
   const [pendingFabric, setPendingFabric] = useState(0)
   const [fabricColor, setFabricColor] = useState('#145846')
   const fabricTriggerRef = useRef(null)
@@ -157,6 +159,29 @@ export default function Home({ cartCount, onAddToCart }) {
   function confirmFabric() {
     setSlide(pendingFabric)
     setFabricModalOpen(false)
+    setCategoriesOpen(false)
+  }
+
+  function openFabricModal() {
+    setPendingFabric(slide)
+    setCategoriesOpen(false)
+    setFabricModalOpen(true)
+  }
+
+  const categories = [...new Set(slides.map((fabric) => fabric.category || fabric.subtitle).filter(Boolean))]
+  const visibleFabrics = slides
+    .map((fabric, index) => ({ fabric, index }))
+    .filter(({ fabric }) => selectedCategory === 'all' || (fabric.category || fabric.subtitle) === selectedCategory)
+
+  function selectCategory(category) {
+    setSelectedCategory(category)
+    const categoryFabrics = slides
+      .map((fabric, index) => ({ fabric, index }))
+      .filter(({ fabric }) => category === 'all' || (fabric.category || fabric.subtitle) === category)
+    if (!categoryFabrics.some(({ index }) => index === pendingFabric)) {
+      setPendingFabric(categoryFabrics[0]?.index ?? 0)
+    }
+    setCategoriesOpen(false)
   }
 
   function changeSlide(direction) {
@@ -194,7 +219,6 @@ export default function Home({ cartCount, onAddToCart }) {
         </button>
 
         <aside className={`product-card${drawerOpen ? ' open' : ''}`}>
-          <button className="drawer-close" type="button" onClick={() => setDrawerOpen(false)} aria-label="Close details">×</button>
           <div className="fabric-pill">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l9 7-9 13L3 9z" fill="#ef9a17"/><path d="M12 2l0 20M3 9h18M7 6l5 4 5-4" fill="none" stroke="#fff2cd" strokeWidth="1.2"/></svg>
             <span>Premium African Fabric</span>
@@ -217,10 +241,7 @@ export default function Home({ cartCount, onAddToCart }) {
 
       <section className="fabric-trigger" ref={fabricTriggerRef} aria-label="Fabric selection section">
         <p>Choose a fabric to update the home style</p>
-        <button type="button" onClick={() => {
-          setPendingFabric(slide)
-          setFabricModalOpen(true)
-        }}>
+        <button type="button" onClick={openFabricModal}>
           Select Fabric
         </button>
       </section>
@@ -235,22 +256,40 @@ export default function Home({ cartCount, onAddToCart }) {
             </header>
 
             <div className="fabric-modal-body">
-              <aside className="fabric-categories" aria-label="Fabric categories">
+              <button
+                type="button"
+                className="fabric-category-toggle"
+                aria-expanded={categoriesOpen}
+                aria-controls="fabric-category-menu"
+                onClick={() => setCategoriesOpen((open) => !open)}
+              >
+                <span aria-hidden="true">{categoriesOpen ? '×' : '☰'}</span>
+                {categoriesOpen ? 'Close categories' : 'Categories'}
+              </button>
+              <aside id="fabric-category-menu" className={`fabric-categories${categoriesOpen ? ' is-open' : ''}`} aria-label="Fabric categories">
                 <div className="fabric-sidebar-brand">
                   <img src={logoImage} alt="Klaus Apparel" />
                   <h2 id="fabric-modal-title">Select Fabric</h2>
                   <p>Choose a fabric to style your outfit</p>
                 </div>
-                <button className="category active" type="button"><span className="category-icon">◈</span>All Fabrics <b>{slides.length}</b></button>
-                <button className="category" type="button"><span className="category-icon">▦</span>Ankara <b>{slides.length}</b></button>
-                <button className="category" type="button"><span className="category-icon">▧</span>Kente <b>4</b></button>
-                <button className="category" type="button"><span className="category-icon">⊞</span>Adire <b>3</b></button>
-                <button className="category" type="button"><span className="category-icon">❉</span>Lace <b>3</b></button>
-                <button className="category" type="button"><span className="category-icon">♟</span>Plain <b>2</b></button>
+                <button className={`category${selectedCategory === 'all' ? ' active' : ''}`} type="button" onClick={() => selectCategory('all')}>
+                  <span className="category-icon">◈</span>All Fabrics <b>{slides.length}</b>
+                </button>
+                {categories.map((category) => (
+                  <button
+                    className={`category${selectedCategory === category ? ' active' : ''}`}
+                    type="button"
+                    key={category}
+                    onClick={() => selectCategory(category)}
+                  >
+                    <span className="category-icon">▦</span>{category}
+                    <b>{slides.filter((fabric) => (fabric.category || fabric.subtitle) === category).length}</b>
+                  </button>
+                ))}
               </aside>
 
               <div className="fabric-grid">
-                {slides.map((fabric, index) => (
+                {visibleFabrics.map(({ fabric, index }) => (
                   <button
                     className={`fabric-option${pendingFabric === index ? ' selected' : ''}`}
                     type="button"
@@ -262,7 +301,7 @@ export default function Home({ cartCount, onAddToCart }) {
                       <img src={fabric.image} alt="" />
                       {pendingFabric === index && <b className="fabric-check">✓</b>}
                     </span>
-                    <strong>{fabric.name} {fabric.subtitle}</strong>
+                    <strong>{fabric.name} {fabric.category || fabric.subtitle}</strong>
                   </button>
                 ))}
               </div>

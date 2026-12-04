@@ -35,6 +35,10 @@ export default function SiteHeader({ cartCount, activePage }) {
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4" fill="none" stroke="currentColor" strokeWidth="2"/><path d="M4 21c0-4 3-7 8-7s8 3 8 7" fill="none" stroke="currentColor" strokeWidth="2"/></svg>
           <span>About Klaus</span>
         </Link>
+        <Link className={`nav-item store-nav-link${activePage === 'fabrics' ? ' active' : ''}`} to="/fabrics">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM8 4v16m8-16v16M4 9h16m-16 6h16" fill="none" stroke="currentColor" strokeWidth="1.8"/></svg>
+          <span>Store</span>
+        </Link>
         {user && !user.isAdmin && (
           <Link
             className={`nav-item${activePage === 'messages' ? ' active' : ''}`}

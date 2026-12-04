@@ -4,6 +4,7 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 import Home from './pages/Home.jsx'
 import About from './pages/About.jsx'
 import Cart from './pages/Cart.jsx'
+import Fabrics from './pages/Fabrics.jsx'
 import SignIn from './pages/SignIn.jsx'
 import Messages from './pages/Messages.jsx'
 import CustomerSupportChat from './CustomerSupportChat.jsx'
@@ -57,6 +58,7 @@ function App() {
       <Routes>
         <Route path="/" element={<Home cartCount={cartCount} onAddToCart={addToCart} />} />
         <Route path="/about" element={<About />} />
+        <Route path="/fabrics" element={<Fabrics cartCount={cartCount} onAddToCart={addToCart} />} />
         <Route path="/signin" element={<SignIn cartCount={cartCount} />} />
         <Route path="/messages" element={<Messages cartCount={cartCount} />} />
         <Route path="/admin/login" element={<AdminLogin />} />

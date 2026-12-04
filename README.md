@@ -1,25 +1,22 @@
 # React + Vite
 
-## Deploy to Cloudflare Pages
+## Deploy client to Cloudflare Workers
 
-The GitHub Actions workflow at `.github/workflows/deploy-cloudflare-pages.yml`
-builds the client and deploys `dist/` to Cloudflare Pages when changes are
-pushed to `main`. It can also be started manually from the repository's
-**Actions** tab.
+The GitHub Actions workflow at `.github/workflows/deploy-cloudflare-worker.yml`
+builds the client and deploys `dist/` as static assets to the existing
+`klaus-apparel` Worker when changes are pushed to `main`. It can also be started
+manually from the repository's **Actions** tab. The Worker name, assets
+directory, and SPA fallback are configured in `wrangler.jsonc`.
 
-Create a Cloudflare Pages project named `klaus-apparel` first. The Pages project
-name is configured in `wrangler.jsonc`. Add these repository settings in
-**Settings → Secrets and variables → Actions**:
+Add this repository secret in **Settings → Secrets and variables → Actions**:
 
 | Name | Type | Value |
 | --- | --- | --- |
-| `CLOUDFLARE_ACCOUNT_ID` | Variable | Cloudflare account ID |
-| `CLOUDFLARE_API_TOKEN` | Secret | API token with Cloudflare Pages edit permission |
+| `CLOUDFLARE_API_TOKEN` | Secret | API token with permission to edit Workers scripts in the target account |
 
-The app makes `/api` requests to its own origin. To keep those features working,
-configure the production domain so `/api/*` is routed to the Klaus Worker while
-the other paths are served by Pages. A Pages default `*.pages.dev` hostname
-does not automatically connect to the Worker API.
+This configuration deploys static assets only; it does not deploy the separate
+server API or provision D1/R2 bindings. The app's `/api` requests require an API
+Worker to be deployed and routed to the same origin.
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
